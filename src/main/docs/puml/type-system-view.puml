@@ -1,0 +1,8 @@
+@startuml
+
+remove <<Entity>>
+remove <<ValueObject>>
+
+!include domain.puml
+
+@enduml

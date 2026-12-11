@@ -1,0 +1,204 @@
+@startuml
+
+hide empty methods
+hide empty fields
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+
+
+entity Appointment <<Entity>> {
+  - name: String {NN}
+  - description: String
+  - startsAt: LocalDateTime {NN}
+  - endsAt: LocalDateTime {NN}
+  - duration: Duration
+  - location: Location
+  - important: boolean
+  - visibility: Visibility {NN}
+  - teamAppointment: boolean
+  - meetingLink: MeetingLink
+  - recurrence: RecurrenceRule
+  - mandatoryInvitees: List<User>
+  - optionalInvitees: List<User>
+}
+
+entity User <<Entity>> {
+  - name: String {NN}
+  - email: EmailAddress {NN}
+  - passwordHash: String {NN}
+}
+
+entity Participation <<Entity>> {
+  - requirement: ParticipationRequirement {NN}
+  - status: Status {NN}
+  - attendanceMode: AttendanceMode {NN}
+  - invitedAt: LocalDateTime {NN}
+  - respondedAt: LocalDateTime
+  - proposedStartsAt: LocalDateTime
+  - proposedEndsAt: LocalDateTime
+  - changeReason: String
+}
+
+entity Team <<Entity>> {
+  - name: String {NN}
+  - description: String
+}
+
+entity TeamMembership <<Entity>> {
+  - joinedAt: LocalDateTime {NN}
+  - role: TeamRole {NN}
+}
+
+entity Calendar <<Entity>> {
+  - name: String {NN}
+  - description: String
+  - category: Category {NN}
+  - ownerUser: User
+  - ownerTeam: Team
+}
+
+entity Reminder <<Entity>> {
+  - minutesBeforeStart: Integer {NN, min=0}
+  - channel: ReminderChannel {NN}
+  - enabled: boolean
+}
+
+entity Attachment <<Entity>> {
+  - fileName: String {NN}
+  - storageReference: String {NN}
+  - mimeType: String {NN}
+  - sizeBytes: Long {NN, min=0}
+  - uploadedAt: LocalDateTime {NN}
+}
+
+abstract class Location <<(V, #ddbbdd) ValueObject>> {
+}
+
+class MeetingRoom <<(V, #ddbbdd) ValueObject>> {
+  - building: String {NN}
+  - roomName: String {NN}
+  - floor: Integer {NN}
+  - capacity: Integer {NN, min=1}
+}
+
+class Address <<(V, #ddbbdd) ValueObject>> {
+  - street: String {NN}
+  - houseNumber: String {NN}
+  - postalCode: String {NN}
+  - city: String {NN}
+  - country: String {NN}
+  - coordinates: Coordinates
+}
+
+class Coordinates <<(V, #ddbbdd) ValueObject>> {
+  - longitude: Longitude {NN}
+  - latitude: Latitude {NN}
+}
+
+class RecurrenceRule <<(V, #ddbbdd) ValueObject>> {
+  - frequency: Frequency {NN}
+  - interval: Integer {NN, min=1}
+  - until: LocalDateTime
+}
+
+class Longitude <<(R, #ffaabb) RichType>> {
+  - value: Double {NN, min=-180, max=180}
+}
+
+class Latitude <<(R, #ffaabb) RichType>> {
+  - value: Double {NN, min=-90, max=90}
+}
+
+class EmailAddress <<(R, #ffaabb) RichType>> {
+  - value: String {NN, validEmail}
+}
+
+class MeetingLink <<(R, #ffaabb) RichType>> {
+  - value: String {NN, validURL}
+}
+
+enum Category <<Enumeration>> {
+  SCHOOL [S]
+  WORK [W]
+  PRIVATE [P]
+  FAMILY [F]
+}
+
+enum Status <<Enumeration>> {
+  PENDING [P]
+  ACCEPTED [A]
+  DECLINED [D]
+  CHANGE_REQUESTED [C]
+}
+
+enum ParticipationRequirement <<Enumeration>> {
+  MANDATORY [M]
+  OPTIONAL [O]
+}
+
+enum AttendanceMode <<Enumeration>> {
+  ON_SITE [S]
+  REMOTE [R]
+}
+
+enum Visibility <<Enumeration>> {
+  PRIVATE [P]
+  PARTICIPANTS [I]
+  TEAM [T]
+}
+
+enum TeamRole <<Enumeration>> {
+  ADMIN [A]
+  MEMBER [M]
+}
+
+enum ReminderChannel <<Enumeration>> {
+  EMAIL [E]
+  PUSH [P]
+}
+
+enum Frequency <<Enumeration>> {
+  DAILY [D]
+  WEEKLY [W]
+  MONTHLY [M]
+  YEARLY [Y]
+}
+
+User "0..1" o-- "0..*" Calendar : personalCalendars
+Team "0..1" o-- "0..*" Calendar : teamCalendars
+Calendar "1" o-- "0..*" Appointment : appointments
+Calendar --> Category : category
+
+Team "1" *-- "1..*" TeamMembership : memberships
+TeamMembership "0..*" --> "1" User : member
+TeamMembership --> TeamRole : role
+
+Appointment "0..*" --> "1" User : organizer
+Appointment "1" *-- "0..*" Participation : invitations
+Participation "0..*" --> "1" User : invitee
+Participation --> ParticipationRequirement : requirement
+Participation --> Status : response
+Participation --> AttendanceMode : attendanceMode
+Appointment --> Visibility : visibility
+
+Appointment "1" *-- "0..*" Reminder : reminders
+Reminder "0..*" --> "1" User : recipient
+Reminder --> ReminderChannel : channel
+
+Appointment "1" *-- "0..*" Attachment : attachments
+Attachment "0..*" --> "1" User : uploadedBy
+
+Appointment *-- "0..1" Location : location
+Location <|-- MeetingRoom
+Location <|-- Address
+Address *-- "0..1" Coordinates : coordinates
+Coordinates *-- "1" Longitude : longitude
+Coordinates *-- "1" Latitude : latitude
+
+Appointment *-- "0..1" MeetingLink : onlineMeeting
+Appointment *-- "0..1" RecurrenceRule : recurrence
+RecurrenceRule --> Frequency : frequency
+User *-- "1" EmailAddress : email
+
+@enduml

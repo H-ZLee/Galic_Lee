@@ -1,0 +1,8 @@
+@startuml
+
+remove <<RichType>>
+remove <<Enumeration>>
+
+!include domain.puml
+
+@enduml
