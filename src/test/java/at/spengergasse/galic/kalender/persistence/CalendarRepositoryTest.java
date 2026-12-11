@@ -1,36 +1,37 @@
 package at.spengergasse.galic.kalender.persistence;
 
-import at.spengergasse.galic.kalender.domain.Appointment;
 import at.spengergasse.galic.kalender.domain.Calendar;
-import at.spengergasse.galic.kalender.domain.richtypes.*;
-import at.spengergasse.galic.kalender.domain.valueobjects.Coordinates;
+import at.spengergasse.galic.kalender.domain.richtypes.CalendarName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import static org.assertj.core.api.Assertions.assertThat;
-//import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
-@DataJpaTest(showSql = true)
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DataJpaTest
 class CalendarRepositoryTest {
 
-    private @Autowired CalendarRepository repository;
+    @Autowired
+    private CalendarRepository repository;
+
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
-    void ensureSaveAndReReadWorks() {
-        // give / arrange
-        var entity = Calendar.builder()
-                .name(new CalendarName("Name 1"))
-              .build();
+    void ensureSaveAndReReadWorksWithMaximumNameLength() {
+        var name = new CalendarName("K".repeat(CalendarName.MAX_LENGTH));
+        var calendar = Calendar.builder().name(name).build();
 
-        // when / act
-        var saved = repository.save(entity);
+        var saved = repository.saveAndFlush(calendar);
+        var id = saved.getId();
+        entityManager.clear();
 
-        // then / assert
-        assertThat(saved).isSameAs(entity);
-        assertThat(saved.getId()).isNotNull();
+        var loaded = repository.findById(id).orElseThrow();
 
-        //and
-        var read = repository.findById(saved.getId());
+        assertThat(id).isNotNull();
+        assertThat(loaded).isNotSameAs(calendar);
+        assertThat(loaded.getId()).isEqualTo(id);
+        assertThat(loaded.getName()).isEqualTo(name);
     }
-
 }

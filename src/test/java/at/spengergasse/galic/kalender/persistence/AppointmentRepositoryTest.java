@@ -9,43 +9,57 @@ import at.spengergasse.galic.kalender.domain.valueobjects.Coordinates;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import static org.assertj.core.api.Assertions.assertThat;
-//import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
-@DataJpaTest(showSql = true)
+import java.time.LocalDateTime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DataJpaTest
 class AppointmentRepositoryTest {
 
-    private @Autowired AppointmentRepository appointmentRepository;
+    @Autowired
+    private AppointmentRepository repository;
+
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
     void ensureSaveAndReReadWorks() {
-        // give / arrange
-        var appointment = Appointment.builder()
-                .name(new AppointmentName("Name 1"))
-                .description(new Description("Bla Bla Bla"))
-                .creationTS(java.time.LocalDateTime.now())
-                .coordinate(new Coordinates(new Longitude(67.7), new Latitude(48.5)))
-                .build();
+        var appointment = appointment("Name 1");
+        var saved = repository.saveAndFlush(appointment);
+        var id = saved.getId();
+        entityManager.clear();
 
-        // when / act
-        var saved = appointmentRepository.save(appointment);
+        var loaded = repository.findById(id).orElseThrow();
 
-        // then / assert
-        assertThat(saved).isSameAs(appointment);
-        assertThat(saved.getId()).isNotNull();
-
-        //and
-        var read = appointmentRepository.findById(saved.getId());
-
-        //then
-        assertThat(read).contains(saved);
-
-
-
-        var appointments = appointmentRepository.findAllByNameLike(new AppointmentName("N%"));
-
-        assertThat(appointments).isNotNull();
-        assertThat(appointments).contains(saved);
+        assertThat(id).isNotNull();
+        assertThat(loaded).isNotSameAs(appointment);
+        assertThat(loaded.getId()).isEqualTo(id);
+        assertThat(loaded.getName()).isEqualTo(appointment.getName());
+        assertThat(loaded.getDescription()).isEqualTo(appointment.getDescription());
+        assertThat(loaded.getCreationTS()).isEqualTo(appointment.getCreationTS());
+        assertThat(loaded.getCoordinate()).isEqualTo(appointment.getCoordinate());
     }
 
+    @Test
+    void ensureNameLikeQueryOnlyReturnsMatchingAppointments() {
+        var matching = repository.save(appointment("Name 1"));
+        repository.save(appointment("Besprechung"));
+        repository.flush();
+        entityManager.clear();
+
+        var appointments = repository.findAllByNameLike(new AppointmentName("N%"));
+
+        assertThat(appointments).extracting(Appointment::getId).containsExactly(matching.getId());
+    }
+
+    private Appointment appointment(String name) {
+        return Appointment.builder()
+                .name(new AppointmentName(name))
+                .description(new Description("Besprechung im Kalender"))
+                .creationTS(LocalDateTime.of(2026, 12, 11, 10, 0))
+                .coordinate(new Coordinates(new Longitude(16.37), new Latitude(48.21)))
+                .build();
+    }
 }
