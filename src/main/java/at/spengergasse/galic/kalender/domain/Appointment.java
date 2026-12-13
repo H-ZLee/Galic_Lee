@@ -1,10 +1,13 @@
 package at.spengergasse.galic.kalender.domain;
 
 import at.spengergasse.galic.kalender.domain.enums.Visibility;
+import at.spengergasse.galic.kalender.domain.enums.ParticipationRequirement;
 import at.spengergasse.galic.kalender.domain.richtypes.AppointmentName;
 import at.spengergasse.galic.kalender.domain.richtypes.Description;
 import at.spengergasse.galic.kalender.domain.valueobjects.Coordinates;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -25,6 +28,10 @@ import lombok.Setter;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import static at.spengergasse.galic.kalender.foundation.Ensurer.ensureNotNull;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -83,6 +90,43 @@ public class Appointment {
     @NotNull
     @Column(name = "creation_ts", nullable = false)
     private LocalDateTime creationTS;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "appointment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Participation> invitations = new ArrayList<>();
+
+    public void addInvitation(Participation participation) {
+        ensureNotNull(participation);
+        if (participation.getAppointment() != null && participation.getAppointment() != this) {
+            throw new IllegalArgumentException("Invitation already belongs to another appointment!");
+        }
+        participation.setAppointment(this);
+        if (!invitations.contains(participation)) {
+            invitations.add(participation);
+        }
+    }
+
+    public void removeInvitation(Participation participation) {
+        if (invitations.remove(ensureNotNull(participation))) {
+            participation.setAppointment(null);
+        }
+    }
+
+    @Transient
+    public List<User> getMandatoryInvitees() {
+        return invitations.stream()
+                .filter(invitation -> invitation.getRequirement() == ParticipationRequirement.MANDATORY)
+                .map(Participation::getInvitee)
+                .toList();
+    }
+
+    @Transient
+    public List<User> getOptionalInvitees() {
+        return invitations.stream()
+                .filter(invitation -> invitation.getRequirement() == ParticipationRequirement.OPTIONAL)
+                .map(Participation::getInvitee)
+                .toList();
+    }
 
     @Transient
     public Duration getDuration() {
