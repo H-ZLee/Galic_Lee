@@ -55,6 +55,10 @@ public class Calendar {
     @JoinColumn(name = "owner_user_id")
     private User ownerUser;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_team_id")
+    private Team ownerTeam;
+
     @Builder.Default
     @OneToMany(mappedBy = "calendar")
     private List<Appointment> appointments = new ArrayList<>();

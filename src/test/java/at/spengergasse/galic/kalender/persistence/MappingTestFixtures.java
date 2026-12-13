@@ -4,6 +4,10 @@ import at.spengergasse.galic.kalender.domain.Appointment;
 import at.spengergasse.galic.kalender.domain.Calendar;
 import at.spengergasse.galic.kalender.domain.Participation;
 import at.spengergasse.galic.kalender.domain.User;
+import at.spengergasse.galic.kalender.domain.Team;
+import at.spengergasse.galic.kalender.domain.TeamMembership;
+import at.spengergasse.galic.kalender.domain.enums.TeamRole;
+import at.spengergasse.galic.kalender.domain.richtypes.Description;
 import at.spengergasse.galic.kalender.domain.enums.AttendanceMode;
 import at.spengergasse.galic.kalender.domain.enums.Category;
 import at.spengergasse.galic.kalender.domain.enums.ParticipationRequirement;
@@ -48,6 +52,23 @@ final class MappingTestFixtures {
                 .visibility(Visibility.PARTICIPANTS)
                 .calendar(calendar)
                 .organizer(organizer)
+                .build();
+    }
+
+    static Team team(User member) {
+        var team = Team.builder()
+                .name("POS Team")
+                .description(new Description("Unser Schulprojekt"))
+                .build();
+        team.addMembership(membership(member, TeamRole.ADMIN));
+        return team;
+    }
+
+    static TeamMembership membership(User member, TeamRole role) {
+        return TeamMembership.builder()
+                .member(member)
+                .role(role)
+                .joinedAt(INVITED_AT)
                 .build();
     }
 
