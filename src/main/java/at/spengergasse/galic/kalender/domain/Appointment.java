@@ -4,7 +4,7 @@ import at.spengergasse.galic.kalender.domain.enums.Visibility;
 import at.spengergasse.galic.kalender.domain.enums.ParticipationRequirement;
 import at.spengergasse.galic.kalender.domain.richtypes.AppointmentName;
 import at.spengergasse.galic.kalender.domain.richtypes.Description;
-import at.spengergasse.galic.kalender.domain.valueobjects.Coordinates;
+import at.spengergasse.galic.kalender.domain.valueobjects.Location;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.OneToMany;
@@ -85,7 +85,7 @@ public class Appointment {
 
     @Valid
     @Embedded
-    private Coordinates coordinate;
+    private Location location;
 
     @NotNull
     @Column(name = "creation_ts", nullable = false)

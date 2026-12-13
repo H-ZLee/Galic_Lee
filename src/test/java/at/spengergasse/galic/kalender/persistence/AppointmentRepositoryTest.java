@@ -12,6 +12,7 @@ import at.spengergasse.galic.kalender.domain.richtypes.EmailAddress;
 import at.spengergasse.galic.kalender.domain.richtypes.Latitude;
 import at.spengergasse.galic.kalender.domain.richtypes.Longitude;
 import at.spengergasse.galic.kalender.domain.valueobjects.Coordinates;
+import at.spengergasse.galic.kalender.domain.valueobjects.Address;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,7 +57,7 @@ class AppointmentRepositoryTest {
         assertThat(loaded.getName()).isEqualTo(appointment.getName());
         assertThat(loaded.getDescription()).isEqualTo(appointment.getDescription());
         assertThat(loaded.getCreationTS()).isEqualTo(appointment.getCreationTS());
-        assertThat(loaded.getCoordinate()).isEqualTo(appointment.getCoordinate());
+        assertThat(loaded.getLocation()).isEqualTo(appointment.getLocation());
         assertThat(loaded.getStartsAt()).isEqualTo(appointment.getStartsAt());
         assertThat(loaded.getEndsAt()).isEqualTo(appointment.getEndsAt());
         assertThat(loaded.getDuration()).isEqualTo(Duration.ofMinutes(90));
@@ -125,7 +126,14 @@ class AppointmentRepositoryTest {
                 .visibility(Visibility.PARTICIPANTS)
                 .organizer(organizer)
                 .calendar(calendar)
-                .coordinate(new Coordinates(new Longitude(16.37), new Latitude(48.21)))
+                .location(Address.builder()
+                        .street("Spengergasse")
+                        .houseNumber("20")
+                        .postalCode("1050")
+                        .city("Wien")
+                        .country("Österreich")
+                        .coordinates(new Coordinates(new Longitude(16.37), new Latitude(48.21)))
+                        .build())
                 .build();
     }
 }

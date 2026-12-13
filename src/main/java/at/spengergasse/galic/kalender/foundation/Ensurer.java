@@ -29,8 +29,8 @@ public class Ensurer {
         ensureNotNull(value);
         ensureNotNull(lowerBound);
         ensureNotNull(upperBound);
-        if(value < lowerBound || value > upperBound){
-            var msg = "Value must not be within range %f .. %f but was : %f! ".formatted(lowerBound, upperBound, value);
+        if(!Double.isFinite(value) || value < lowerBound || value > upperBound){
+            var msg = "Value must be within range %f .. %f but was : %f! ".formatted(lowerBound, upperBound, value);
             throw new IllegalArgumentException(msg);
         }
         return value;
