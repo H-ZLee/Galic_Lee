@@ -5,6 +5,7 @@ import at.spengergasse.galic.kalender.domain.enums.ParticipationRequirement;
 import at.spengergasse.galic.kalender.domain.richtypes.AppointmentName;
 import at.spengergasse.galic.kalender.domain.richtypes.Description;
 import at.spengergasse.galic.kalender.domain.valueobjects.Location;
+import at.spengergasse.galic.kalender.domain.valueobjects.RecurrenceRule;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.OneToMany;
@@ -86,6 +87,10 @@ public class Appointment {
     @Valid
     @Embedded
     private Location location;
+
+    @Valid
+    @Embedded
+    private RecurrenceRule recurrence;
 
     @NotNull
     @Column(name = "creation_ts", nullable = false)
