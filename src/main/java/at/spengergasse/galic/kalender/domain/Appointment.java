@@ -107,6 +107,27 @@ public class Appointment {
     @OneToMany(mappedBy = "appointment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Participation> invitations = new ArrayList<>();
 
+    @Builder.Default
+    @OneToMany(mappedBy = "appointment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Reminder> reminders = new ArrayList<>();
+
+    public void addReminder(Reminder reminder) {
+        ensureNotNull(reminder);
+        if (reminder.getAppointment() != null && reminder.getAppointment() != this) {
+            throw new IllegalArgumentException("Reminder already belongs to another appointment!");
+        }
+        reminder.setAppointment(this);
+        if (!reminders.contains(reminder)) {
+            reminders.add(reminder);
+        }
+    }
+
+    public void removeReminder(Reminder reminder) {
+        if (reminders.remove(ensureNotNull(reminder))) {
+            reminder.setAppointment(null);
+        }
+    }
+
     public void addInvitation(Participation participation) {
         ensureNotNull(participation);
         if (participation.getAppointment() != null && participation.getAppointment() != this) {
