@@ -4,6 +4,7 @@ import at.spengergasse.galic.kalender.domain.enums.Visibility;
 import at.spengergasse.galic.kalender.domain.enums.ParticipationRequirement;
 import at.spengergasse.galic.kalender.domain.richtypes.AppointmentName;
 import at.spengergasse.galic.kalender.domain.richtypes.Description;
+import at.spengergasse.galic.kalender.domain.richtypes.MeetingLink;
 import at.spengergasse.galic.kalender.domain.valueobjects.Location;
 import at.spengergasse.galic.kalender.domain.valueobjects.RecurrenceRule;
 import jakarta.persistence.CascadeType;
@@ -15,6 +16,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -91,6 +93,11 @@ public class Appointment {
     @Valid
     @Embedded
     private RecurrenceRule recurrence;
+
+    @Valid
+    @Lob
+    @Column(name = "meeting_link")
+    private MeetingLink meetingLink;
 
     @NotNull
     @Column(name = "creation_ts", nullable = false)
